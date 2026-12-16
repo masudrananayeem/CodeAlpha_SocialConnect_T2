@@ -1,71 +1,78 @@
-# CodeAlpha SocialConnect — Task 2
+# CodeAlpha SocialConnect
 
-A full-stack mini social media platform built for **CodeAlpha Full Stack Development — Task 2**. The project includes a responsive social web app, a separate administration studio, and a REST API backed by MongoDB.
+A responsive full-stack social media platform built for CodeAlpha Full Stack Development — Task 2.
 
-## Task 2 requirement coverage
+## Core experience
 
-| PDF requirement | Implementation |
-|---|---|
-| User profiles | Register/login, public profile, avatar, bio, location, website, profile editing, follower/following counts |
-| Posts & comments | Create, edit through API, delete, public/follower visibility, comment listing and creation, author/admin comment deletion |
-| Like/follow system | Like/unlike posts, follow/unfollow members, follower/following lists |
-| Frontend | Responsive React + Vite interface (HTML, CSS and JavaScript) |
-| Backend | Node.js + Express REST API |
-| Database | MongoDB/Mongoose models for users, posts and comments; follower/following references stored on users |
+- Secure registration and login with JWT + bcrypt
+- Personal profiles with bio, avatar, cover image, website and location
+- Create, edit and delete text posts
+- Attach up to four image URLs to a post
+- Public and followers-only post visibility
+- Like/unlike posts and comment on posts
+- Follow/unfollow members; follower and following counts
+- Search and discover members, with quick follow actions
+- Latest and Popular feed sorting (Popular sorts the posts currently loaded in the browser)
+- Light/dark theme preference saved in the browser
+- Responsive desktop, tablet and mobile layouts with a bottom mobile navigation bar
+- Admin studio for platform overview, member moderation and post moderation
+- MongoDB persistence, API rate limiting, Helmet and CORS allow-list
 
-Additional implementation: JWT authentication, bcrypt password hashing, role-protected admin APIs, admin dashboard, moderation, server-side pagination for admin lists, request rate limiting, Helmet security headers, CORS configuration, demo seed data and health endpoint.
-
-## Repository structure
+## Project layout
 
 ```text
 CodeAlpha_SocialConnect/
 ├── backend/
-│   ├── src/
-│   │   ├── config/          # MongoDB connection
-│   │   ├── middleware/      # JWT auth and admin authorization
-│   │   ├── models/          # User, Post, Comment
-│   │   ├── routes/          # Auth, users, posts, admin REST endpoints
-│   │   ├── utils/           # API serializers
-│   │   ├── seed.js
-│   │   └── server.js
-│   ├── .env.example
-│   └── package.json
+│   └── src/
+│       ├── config/       # MongoDB connection
+│       ├── middleware/  # JWT and role protection
+│       ├── models/      # User, Post, Comment schemas
+│       ├── routes/      # Auth, users, posts, admin APIs
+│       ├── utils/       # DTO serializers
+│       ├── seed.js
+│       └── server.js
 ├── frontend/
-│   ├── social/              # Main user-facing web app (port 5173)
-│   └── admin/               # Admin studio (port 5174)
-├── docs/
-│   ├── API.md
-│   ├── TESTING.md
-│   └── DEPLOYMENT.md
-├── .gitignore
-└── package.json
+│   ├── social/          # Member-facing React application
+│   └── admin/           # Admin studio React application
+├── docs/                # API, testing, deployment and submission notes
+├── package.json
+└── README.md
 ```
 
 ## Requirements
 
-- Node.js 20 LTS or newer
-- npm 10+
-- MongoDB local instance or MongoDB Atlas database
+- Node.js 20 or newer
+- MongoDB Atlas or local MongoDB
+- npm
 
-## Run locally
+## Setup
 
-1. Open a terminal in the repository root.
-2. Install dependencies:
+1. Install root tooling and app dependencies:
 
    ```bash
    npm install
    npm run install:all
    ```
 
-3. Create `backend/.env` from `backend/.env.example`. Set `MONGODB_URI` to your MongoDB connection string and replace `JWT_SECRET` and `ADMIN_PASSWORD` with strong private values.
-4. Optional: create `frontend/social/.env` and `frontend/admin/.env` from their `.env.example` files. The default API URL is `http://localhost:5000/api`.
-5. Seed demo content:
+2. Create environment files:
 
    ```bash
-   npm run seed --prefix backend
+   cp backend/.env.example backend/.env
+   cp frontend/social/.env.example frontend/social/.env
+   cp frontend/admin/.env.example frontend/admin/.env
    ```
 
-6. Start API, social app and admin app from the root:
+   On Windows PowerShell, use `Copy-Item` instead of `cp` if needed.
+
+3. Set `MONGODB_URI`, a long random `JWT_SECRET`, `CLIENT_URL` and `ADMIN_EMAIL` in `backend/.env`. Never commit `.env` files.
+
+4. Seed demo accounts and sample content (development database only):
+
+   ```bash
+   npm run seed
+   ```
+
+5. Start all three apps:
 
    ```bash
    npm run dev
@@ -75,36 +82,34 @@ CodeAlpha_SocialConnect/
    - Admin studio: http://localhost:5174
    - API health: http://localhost:5000/api/health
 
-### Demo accounts (after seeding)
+6. Create a production build:
 
-| Role | Email | Password | Username |
-|---|---|---|---|
-| Admin | value of `ADMIN_EMAIL` (default `admin@socialconnect.dev`) | value of `ADMIN_PASSWORD` (default `ChangeMe123!`) | `socialadmin` |
-| Member | `alex@socialconnect.dev` | `Social123!` | `alexmorgan` |
-| Member | `sofia@socialconnect.dev` | `Social123!` | `sofiachen` |
-| Member | `jordan@socialconnect.dev` | `Social123!` | `jordanlee` |
+   ```bash
+   npm run build
+   ```
 
-**Important:** the seed script clears existing SocialConnect users, posts and comments before inserting demo records. Do not run it against production data. Change demo credentials and secrets before deployment.
+## Demo accounts
 
-## Build checks
+The seed script creates demo credentials documented in `docs/TESTING.md`. Change or remove these accounts before deploying publicly. The seed script is destructive to matching demo accounts and must only be used with a development database.
 
-```bash
-npm run build --prefix frontend/social
-npm run build --prefix frontend/admin
-```
+## Image attachments
 
-## Deployment overview
+Posts currently accept image URLs and validate a maximum of four URLs at the API layer. The Cloudinary package is included for a future direct-upload flow; direct binary uploads are not yet wired into the UI. Use publicly accessible HTTPS image URLs for the current implementation.
 
-- Deploy `backend` as a Node web service; configure all backend environment variables.
-- Deploy `frontend/social` and `frontend/admin` as separate static/Vite sites. Set `VITE_API_URL` to the deployed API base URL ending in `/api`.
-- Set `CLIENT_URL` in the backend to the exact comma-separated frontend origins.
-- Use MongoDB Atlas for the production database.
-- Use HTTPS for all public deployments.
+## Deployment
 
-See `docs/DEPLOYMENT.md` for a deployment checklist and `docs/API.md` for endpoint details.
+Follow `docs/DEPLOYMENT.md`. Deploy the API separately from the two Vite frontends. Configure the production API URL in each frontend's `VITE_API_URL` and restrict `CLIENT_URL` to the exact deployed frontend origins.
 
-## Notes / current scope
+## Task 2 mapping
 
-- Post text and optional image URLs are supported by the API. The composer currently focuses on text posts and displays an image-upload placeholder; production file uploads should be wired to Cloudinary using the provided environment-variable placeholders.
-- Saved posts, direct messaging, notifications and real-time chat are intentionally outside the PDF Task 2 requirements.
-- Do not commit `.env` files, database credentials, JWT secrets or Cloudinary secrets.
+| PDF requirement | Implementation |
+|---|---|
+| User profiles | Profile page and profile update API |
+| Posts & comments | Post CRUD and comment APIs |
+| Like/follow system | Like toggle and follow/unfollow APIs |
+| Users, posts, comments, followers database | Mongoose models and MongoDB |
+| Frontend + backend | React/Vite + Express |
+
+## Security notes
+
+Use a unique production JWT secret, strong admin credentials, HTTPS, a restricted CORS allow-list and a managed MongoDB user with least-privilege access. Do not expose secrets in frontend environment variables.

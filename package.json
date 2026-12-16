@@ -1,7 +1,17 @@
 {
   "name": "codealpha-socialconnect",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "scripts": {"dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend/social\" \"npm run dev --prefix frontend/admin\"", "install:all": "npm install --prefix backend && npm install --prefix frontend/social && npm install --prefix frontend/admin"},
-  "devDependencies": {"concurrently": "^9.1.2"}
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\" \"npm:dev:admin\"",
+    "dev:api": "npm run dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend/social",
+    "dev:admin": "npm run dev --prefix frontend/admin",
+    "install:all": "npm install --prefix backend && npm install --prefix frontend/social && npm install --prefix frontend/admin",
+    "build": "npm run build --prefix frontend/social && npm run build --prefix frontend/admin",
+    "seed": "npm run seed --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }
