@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Circle - a mini social media platform" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Circle</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='38' fill='none' stroke='%234f46e5' stroke-width='16'/></svg>" />
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar"></header>
+  <div class="shell" id="shell">
+    <aside class="left" id="left"></aside>
+    <main class="main" id="main" tabindex="-1"></main>
+    <aside class="right" id="right"></aside>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Primary"></nav>
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <noscript><p style="padding:20px">Please enable JavaScript to use Circle.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

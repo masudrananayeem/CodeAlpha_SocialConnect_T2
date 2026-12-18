@@ -1,110 +1,139 @@
-# CodeAlpha SocialConnect — Task 2
+# CodeAlpha_SocialMediaPlatform
 
-A full-stack mini social media platform built for **CodeAlpha Full Stack Development — Task 2**. The project includes a responsive social web app, a separate administration studio, and a REST API backed by MongoDB.
+**Circle** - a full-stack mini social media platform (Facebook / Instagram style) built for the
+**CodeAlpha Full Stack Development Internship - Task 2**.
 
-## Task 2 requirement coverage
+![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-| PDF requirement | Implementation |
-|---|---|
-| User profiles | Register/login, public profile, avatar, bio, location, website, profile editing, follower/following counts |
-| Posts & comments | Create, edit through API, delete, public/follower visibility, comment listing and creation, author/admin comment deletion |
-| Like/follow system | Like/unlike posts, follow/unfollow members, follower/following lists |
-| Frontend | Responsive React + Vite interface (HTML, CSS and JavaScript) |
-| Backend | Node.js + Express REST API |
-| Database | MongoDB/Mongoose models for users, posts and comments; follower/following references stored on users |
+## Features
+**Accounts**
+- Register / login (username or email) with JWT + bcrypt, session-expiry handling
+- Change password, delete account (removes all your data and uploaded files)
 
-Additional implementation: JWT authentication, bcrypt password hashing, role-protected admin APIs, admin dashboard, moderation, server-side pagination for admin lists, request rate limiting, Helmet security headers, CORS configuration, demo seed data and health endpoint.
+**Profiles**
+- Avatar upload, display name, bio, joined date, post / follower / following counts
+- Instagram-style profile with **Posts** list and photo **Grid** tabs
+- Followers / Following lists, follow & unfollow everywhere
 
-## Repository structure
+**Posts**
+- Text (max 500 chars) + optional photo with live preview and character counter
+- **Edit** and **delete** your own posts ("edited" label)
+- **#hashtags**, **@mentions** and clickable links, trending hashtags, hashtag pages
+- Double-click a photo to like it (heart animation)
+- Single-post page with a shareable link, copy-link button
 
-```text
-CodeAlpha_SocialConnect/
-├── backend/
-│   ├── src/
-│   │   ├── config/          # MongoDB connection
-│   │   ├── middleware/      # JWT auth and admin authorization
-│   │   ├── models/          # User, Post, Comment
-│   │   ├── routes/          # Auth, users, posts, admin REST endpoints
-│   │   ├── utils/           # API serializers
-│   │   ├── seed.js
-│   │   └── server.js
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── social/              # Main user-facing web app (port 5173)
-│   └── admin/               # Admin studio (port 5174)
-├── docs/
-│   ├── API.md
-│   ├── TESTING.md
-│   └── DEPLOYMENT.md
-├── .gitignore
-└── package.json
+**Interaction**
+- Likes, comments (post owner or author can delete), live counters
+- **Notifications** for likes, comments and new followers with an unread badge
+- Home feed (you + people you follow), Explore feed, infinite scroll
+- Live search dropdown for people and `#hashtags`, "Who to follow" suggestions
+
+**UI / UX**
+- Facebook / Instagram inspired layout: 3-column desktop, 2-column tablet, mobile app-style bottom navigation
+- Light / dark / system theme (no flash on load), skeleton loaders, toasts, accessible modals
+- Keyboard & screen-reader friendly (labels, focus states, reduced-motion support)
+
+**Reliability & security**
+- Input validation on every endpoint, parameterised SQL, XSS-safe rendering (everything is escaped first)
+- Uploads: type filter **and** real file-signature check, size limit, random file names, orphan clean-up
+- helmet (strict CSP), rate limiting, CORS config, graceful shutdown, `/api/health`
+- Cursor-based pagination, DB transactions, foreign keys with cascade deletes, safe DB migration
+- **12 automated API tests** (`npm test`) using Node's built-in test runner and an in-memory database
+
+## Tech Stack
+| Layer | Tech |
+|-------|------|
+| Frontend | HTML, CSS, vanilla JavaScript (ES modules, hash router, no build step) |
+| Backend | Node.js 18+, Express 5 |
+| Database | SQLite (`better-sqlite3`) |
+| Auth / security | JWT, bcryptjs, helmet, express-rate-limit, multer |
+
+## Project Structure
+```
+CodeAlpha_SocialMediaPlatform/
+├── LICENSE                      # MIT
+├── README.md
+├── client/                      # Frontend (served by Express)
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/
+│       ├── main.js  router.js  navbar.js  sidebar.js
+│       ├── api.js  state.js  utils.js  icons.js  theme.js  nav.js
+│       ├── components/          # post, composer, lists (infinite scroll), user, widgets
+│       └── pages/               # auth, feed, profile, post, search, notifications, settings
+└── server/                      # Backend REST API
+    ├── .env.example
+    ├── package.json
+    ├── tests/api.test.js        # automated API tests
+    ├── data/                    # SQLite database (auto-created)
+    ├── uploads/                 # uploaded images
+    └── src/
+        ├── server.js  app.js  seed.js
+        ├── config/              # env.js, db.js (schema + migration)
+        ├── controllers/         # auth, user, post, comment, notification
+        ├── routes/
+        ├── middleware/          # auth, upload, rateLimiters, errorHandler
+        └── utils/
 ```
 
-## Requirements
-
-- Node.js 20 LTS or newer
-- npm 10+
-- MongoDB local instance or MongoDB Atlas database
-
-## Run locally
-
-1. Open a terminal in the repository root.
-2. Install dependencies:
-
-   ```bash
-   npm install
-   npm run install:all
-   ```
-
-3. Create `backend/.env` from `backend/.env.example`. Set `MONGODB_URI` to your MongoDB connection string and replace `JWT_SECRET` and `ADMIN_PASSWORD` with strong private values.
-4. Optional: create `frontend/social/.env` and `frontend/admin/.env` from their `.env.example` files. The default API URL is `http://localhost:5000/api`.
-5. Seed demo content:
-
-   ```bash
-   npm run seed --prefix backend
-   ```
-
-6. Start API, social app and admin app from the root:
-
-   ```bash
-   npm run dev
-   ```
-
-   - Social app: http://localhost:5173
-   - Admin studio: http://localhost:5174
-   - API health: http://localhost:5000/api/health
-
-### Demo accounts (after seeding)
-
-| Role | Email | Password | Username |
-|---|---|---|---|
-| Admin | value of `ADMIN_EMAIL` (default `admin@socialconnect.dev`) | value of `ADMIN_PASSWORD` (default `ChangeMe123!`) | `socialadmin` |
-| Member | `alex@socialconnect.dev` | `Social123!` | `alexmorgan` |
-| Member | `sofia@socialconnect.dev` | `Social123!` | `sofiachen` |
-| Member | `jordan@socialconnect.dev` | `Social123!` | `jordanlee` |
-
-**Important:** the seed script clears existing SocialConnect users, posts and comments before inserting demo records. Do not run it against production data. Change demo credentials and secrets before deployment.
-
-## Build checks
-
+## Getting Started
+Requires **Node.js 18+**.
 ```bash
-npm run build --prefix frontend/social
-npm run build --prefix frontend/admin
+cd server
+npm install
+cp .env.example .env      # set JWT_SECRET to a long random string
+npm run seed              # optional demo data (login: nayeem / password123)
+npm start                 # http://localhost:5000
 ```
+Other scripts: `npm run dev` (auto-reload) and `npm test` (run the test-suite).
 
-## Deployment overview
+### Environment variables
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `5000` | Server port |
+| `JWT_SECRET` | dev value | **Required in production** |
+| `JWT_EXPIRES_IN` | `7d` | Token lifetime |
+| `DB_PATH` | `server/data/social.db` | SQLite file (`:memory:` for tests) |
+| `CORS_ORIGIN` | `*` | Allowed origin(s), comma separated |
+| `TRUST_PROXY` | `false` | Set `true` behind Nginx / Render / Railway |
+| `MAX_UPLOAD_MB` | `3` | Max image size |
 
-- Deploy `backend` as a Node web service; configure all backend environment variables.
-- Deploy `frontend/social` and `frontend/admin` as separate static/Vite sites. Set `VITE_API_URL` to the deployed API base URL ending in `/api`.
-- Set `CLIENT_URL` in the backend to the exact comma-separated frontend origins.
-- Use MongoDB Atlas for the production database.
-- Use HTTPS for all public deployments.
+### Deploying
+Any Node host works (Render, Railway, Fly.io, a VPS). Set `NODE_ENV=production`, `JWT_SECRET`, `TRUST_PROXY=true`
+and point `DB_PATH` + the `server/uploads` folder to a **persistent disk**, because SQLite and uploads are files.
 
-See `docs/DEPLOYMENT.md` for a deployment checklist and `docs/API.md` for endpoint details.
+## REST API
+`✔` = login required.
 
-## Notes / current scope
+| Method | Endpoint | | Description |
+|--------|----------|-|-------------|
+| POST | `/api/auth/register` | | Create account |
+| POST | `/api/auth/login` | | Login (username or email) |
+| GET | `/api/auth/me` | ✔ | Current user |
+| PUT | `/api/auth/password` | ✔ | Change password |
+| DELETE | `/api/auth/account` | ✔ | Delete account |
+| GET | `/api/users/search?q=` | | Search people |
+| GET | `/api/users/suggestions` | | Who to follow |
+| GET | `/api/users/:username` | | Profile + counts |
+| PUT | `/api/users/me` | ✔ | Update name / bio / avatar (multipart) |
+| POST | `/api/users/:username/follow` | ✔ | Toggle follow |
+| GET | `/api/users/:username/followers` / `following` | | Lists |
+| GET | `/api/posts/feed?before=` | ✔ | Home feed |
+| GET | `/api/posts/explore?before=` | | All posts |
+| GET | `/api/posts/tag/:tag` | | Posts for a hashtag |
+| GET | `/api/posts/trending-tags` | | Top hashtags |
+| GET | `/api/posts/user/:username` | | A user's posts |
+| POST | `/api/posts` | ✔ | Create post (multipart: `content`, `image`) |
+| GET | `/api/posts/:id` | | Single post |
+| PUT | `/api/posts/:id` | ✔ | Edit own post |
+| DELETE | `/api/posts/:id` | ✔ | Delete own post |
+| POST | `/api/posts/:id/like` | ✔ | Toggle like |
+| GET / POST | `/api/posts/:id/comments` | POST ✔ | List / add comments |
+| DELETE | `/api/comments/:id` | ✔ | Delete comment |
+| GET | `/api/notifications` | ✔ | Latest notifications |
+| GET | `/api/notifications/unread-count` | ✔ | Unread badge count |
+| POST | `/api/notifications/read` | ✔ | Mark all as read |
+| GET | `/api/health` | | Health check |
 
-- Post text and optional image URLs are supported by the API. The composer currently focuses on text posts and displays an image-upload placeholder; production file uploads should be wired to Cloudinary using the provided environment-variable placeholders.
-- Saved posts, direct messaging, notifications and real-time chat are intentionally outside the PDF Task 2 requirements.
-- Do not commit `.env` files, database credentials, JWT secrets or Cloudinary secrets.
+## License
+Released under the [MIT License](LICENSE) - Copyright (c) 2026 Masud Rana Nayeem.

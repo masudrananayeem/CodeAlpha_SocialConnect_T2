@@ -1,1 +1,0 @@
-export default function Avatar({user,size='md'}){const cls=`avatar avatar-${size}`;return user?.avatar?<img className={cls} src={user.avatar} alt={user.name||'User'} onError={e=>{e.currentTarget.style.display='none';}}/>:<span className={`${cls} avatar-fallback`}>{(user?.name||user?.username||'?').slice(0,1).toUpperCase()}</span>;}
