@@ -1,6 +1,6 @@
 {
   "name": "codealpha-social-media-platform",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Mini social media platform - CodeAlpha Full Stack Internship (Task 2)",
   "main": "src/server.js",
   "scripts": {

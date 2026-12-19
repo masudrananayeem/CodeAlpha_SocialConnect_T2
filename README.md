@@ -30,6 +30,7 @@
 
 **UI / UX**
 - Facebook / Instagram inspired layout: 3-column desktop, 2-column tablet, mobile app-style bottom navigation
+- Stories-style people row, photo lightbox, per-user gradient avatars and profile covers, glass navbar
 - Light / dark / system theme (no flash on load), skeleton loaders, toasts, accessible modals
 - Keyboard & screen-reader friendly (labels, focus states, reduced-motion support)
 

@@ -33,8 +33,13 @@ export const fullDate = (iso) => new Date(iso).toLocaleString();
 export function avatar(user, size = '') {
   if (user.avatar) return `<img class="avatar ${size}" src="${esc(user.avatar)}" alt="" loading="lazy" />`;
   const letter = esc((user.display_name || user.username || '?').trim().charAt(0).toUpperCase());
-  const hue = [...(user.username || 'x')].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
-  return `<span class="avatar ${size}" style="background:hsl(${hue} 55% 48%)" aria-hidden="true">${letter}</span>`;
+  return `<span class="avatar ${size}" style="background:${userGradient(user.username)}" aria-hidden="true">${letter}</span>`;
+}
+
+// stable, pretty gradient derived from a username (avatars + profile covers)
+export function userGradient(username = 'x') {
+  const hue = [...username].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 360;
+  return `linear-gradient(135deg, hsl(${hue} 72% 56%), hsl(${(hue + 48) % 360} 72% 46%))`;
 }
 
 export function toast(message, type = 'info') {

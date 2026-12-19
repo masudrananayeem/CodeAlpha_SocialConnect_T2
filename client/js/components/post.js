@@ -3,6 +3,18 @@ import { state } from '../state.js';
 import { icon } from '../icons.js';
 import { esc, formatText, timeAgo, fullDate, avatar, toast, confirmDialog, copyText } from '../utils.js';
 
+let lightboxTimer;
+function openLightbox(src, alt) {
+  const box = document.createElement('div');
+  box.className = 'lightbox';
+  box.innerHTML = `<button class="icon-btn" aria-label="Close">${icon('x', 26)}</button><img src="${esc(src)}" alt="${esc(alt)}" />`;
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => e.key === 'Escape' && close();
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(box);
+}
+
 const likeLabel = (n) => `${n} like${n === 1 ? '' : 's'}`;
 const commentLabel = (n) => `${n} comment${n === 1 ? '' : 's'}`;
 
@@ -118,7 +130,12 @@ export function bindPostEvents(container, { onDeleted } = {}) {
       }
       card.querySelectorAll('.menu-wrap .dropdown').forEach((d) => d.classList.add('hidden'));
 
-      if (act === 'like') await doLike(card);
+      if (act === 'media') {
+        // single click opens the lightbox; a double click (like) cancels it
+        const img = btn.querySelector('img');
+        clearTimeout(lightboxTimer);
+        lightboxTimer = setTimeout(() => openLightbox(img.src, img.alt), 260);
+      } else if (act === 'like') await doLike(card);
       else if (act === 'copy') copyText(`${location.origin}/#/post/${id}`);
       else if (act === 'comments') {
         const box = card.querySelector('.comments');
@@ -150,6 +167,7 @@ export function bindPostEvents(container, { onDeleted } = {}) {
   container.addEventListener('dblclick', async (e) => {
     const media = e.target.closest('.post-media');
     if (!media) return;
+    clearTimeout(lightboxTimer);
     const pop = media.querySelector('.heart-pop');
     pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
     try { await doLike(media.closest('.post'), true); } catch (err) { toast(err.message, 'error'); }

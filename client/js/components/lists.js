@@ -29,7 +29,7 @@ export function postList(el, endpoint, emptyHtml, mode = 'list') {
   const status = el.querySelector('[data-status]');
   const sentinel = el.querySelector('.sentinel');
 
-  const showEmpty = () => { if (!items.children.length) status.innerHTML = `<div class="card empty">${emptyHtml}</div>`; };
+  const showEmpty = () => { if (!items.children.length) status.innerHTML = `<div class="card empty"><div class="empty-ic">${icon(mode === 'grid' ? 'grid' : 'image', 40)}</div>${emptyHtml}</div>`; };
   if (mode === 'list') bindPostEvents(items, { onDeleted: showEmpty });
 
   async function load() {

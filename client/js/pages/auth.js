@@ -9,6 +9,7 @@ function authPage({ title, fields, button, footer, onSubmit }) {
       <div>
         <h1>Connect with <span>your circle</span>.</h1>
         <p>Share photos and thoughts, follow people you like and join the conversation.</p>
+        <div class="mock card" aria-hidden="true"><div class="row"><span class="avatar" style="background:linear-gradient(135deg,#f97316,#c026d3)">S</span><div><b>Sadia</b><br /><small class="muted">just now</small></div></div><p>Golden hour at the river today &#127749; #sunset</p><div class="mock-img"></div><div class="row muted"><b style="color:var(--like)">&#9829; 128</b><span>&#128172; 14</span></div></div>
         <ul><li>Posts, photos, likes &amp; comments</li><li>Follow friends and see their updates</li><li>Light and dark mode, works on every screen</li></ul>
       </div>
       <form class="card auth-card" novalidate>

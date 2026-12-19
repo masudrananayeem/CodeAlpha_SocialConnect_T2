@@ -5,7 +5,7 @@ import { icon } from '../icons.js';
 import { renderNavbar } from '../navbar.js';
 import { userRow, followButton } from '../components/user.js';
 import { postList } from '../components/lists.js';
-import { $, esc, avatar, openModal, skeletonPosts, toast } from '../utils.js';
+import { $, esc, avatar, openModal, skeletonPosts, toast, userGradient } from '../utils.js';
 
 export async function profilePage(username) {
   const token = currentToken();
@@ -28,7 +28,7 @@ export async function profilePage(username) {
 
   main.innerHTML = `
     <div class="card profile-card">
-      <div class="cover"></div>
+      <div class="cover" style="background:${userGradient(user.username)}"></div>
       <div class="profile-info">
         <div class="profile-top">
           ${avatar(user, 'xl')}

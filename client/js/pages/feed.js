@@ -2,10 +2,14 @@
 import { state } from '../state.js';
 import { composerHtml, bindComposer } from '../components/composer.js';
 import { postList } from '../components/lists.js';
+import { peopleRow } from '../components/widgets.js';
+import { currentToken } from '../nav.js';
 import { esc, $ } from '../utils.js';
 
 export function homePage() {
-  $('#main').innerHTML = `${composerHtml()}<div id="feed"></div>`;
+  $('#main').innerHTML = `<div id="people"></div>${composerHtml()}<div id="feed"></div>`;
+  const token = currentToken();
+  peopleRow(() => token !== currentToken()).then((html) => { if (token === currentToken() && html) $('#people').outerHTML = html; });
   const list = postList($('#feed'), '/posts/feed', '<b>Your feed is empty</b>Follow some people or browse <a href="#/explore" style="color:var(--brand);font-weight:700">Explore</a> to find posts.');
   bindComposer((post) => list.prepend(post));
 }
