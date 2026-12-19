@@ -1,13 +1,31 @@
-const Database = require('better-sqlite3');
+// Node's built-in SQLite (node:sqlite, Node >= 22.13): no native compilation, no Visual Studio / node-gyp needed.
+// Silence only its "experimental" notice so the console stays clean.
+const _emit = process.emitWarning;
+process.emitWarning = (w, ...rest) => (String(w && w.message ? w.message : w).includes('SQLite') ? undefined : _emit.call(process, w, ...rest));
+const { DatabaseSync } = require('node:sqlite');
+process.emitWarning = _emit;
 const path = require('path');
 const fs = require('fs');
 const config = require('./env');
 
 if (config.dbPath !== ':memory:') fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
 
-const db = new Database(config.dbPath);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+const db = new DatabaseSync(config.dbPath);
+db.exec('PRAGMA journal_mode = WAL');
+db.exec('PRAGMA foreign_keys = ON');
+
+// tiny helper so controllers can wrap several statements in one atomic transaction
+db.transaction = (fn) => (...args) => {
+  db.exec('BEGIN');
+  try {
+    const result = fn(...args);
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+};
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (

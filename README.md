@@ -45,8 +45,8 @@
 | Layer | Tech |
 |-------|------|
 | Frontend | HTML, CSS, vanilla JavaScript (ES modules, hash router, no build step) |
-| Backend | Node.js 18+, Express 5 |
-| Database | SQLite (`better-sqlite3`) |
+| Backend | Node.js 22.13+, Express 5 |
+| Database | SQLite via Node's built-in `node:sqlite` (no native build, no Visual Studio needed) |
 | Auth / security | JWT, bcryptjs, helmet, express-rate-limit, multer |
 
 ## Project Structure
@@ -78,7 +78,7 @@ CodeAlpha_SocialMediaPlatform/
 ```
 
 ## Getting Started
-Requires **Node.js 18+**.
+Requires **Node.js 22.13 or newer** (uses the built-in SQLite module, so `npm install` never needs a C++ compiler).
 ```bash
 cd server
 npm install
@@ -102,6 +102,11 @@ Other scripts: `npm run dev` (auto-reload) and `npm test` (run the test-suite).
 ### Deploying
 Any Node host works (Render, Railway, Fly.io, a VPS). Set `NODE_ENV=production`, `JWT_SECRET`, `TRUST_PROXY=true`
 and point `DB_PATH` + the `server/uploads` folder to a **persistent disk**, because SQLite and uploads are files.
+
+### Troubleshooting
+- **`Cannot find module 'node:sqlite'`** - your Node.js is too old. Install the current LTS from nodejs.org and run `node -v` (must be 22.13+).
+- **`npm install` fails with `EPERM` on Windows** - close VS Code terminals / antivirus scans touching the folder, delete `server/node_modules`, then run `npm install` again.
+- **Port already in use** - change `PORT` in `server/.env`.
 
 ## REST API
 `✔` = login required.
